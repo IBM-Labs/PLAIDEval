@@ -2,10 +2,10 @@
 Our project welcomes external contributions. If you have an itch, please feel
 free to scratch it.
 
-To contribute code or documentation, please submit a **FIXME** [pull request](https://github.com/ibm/repo-template/pulls).
+To contribute code or documentation, please submit a [pull request](https://github.com/IBM-Labs/PLAIDEval/pulls).
 
 A good way to familiarize yourself with the codebase and contribution process is
-to look for and tackle low-hanging fruit in the **FIXME** [issue tracker](https://github.com/ibm/repo-template/issues).
+to look for and tackle low-hanging fruit in the [issue tracker](https://github.com/IBM-Labs/PLAIDEval/issues).
 Before embarking on a more ambitious contribution, please quickly [get in touch](#communication) with us.
 
 **Note: We appreciate your effort, and want to avoid a situation where a contribution
@@ -14,14 +14,14 @@ cannot be accepted at all!**
 
 ### Proposing new features
 
-If you would like to implement a new feature, please **FIXME** [raise an issue](https://github.com/ibm/repo-template/issues)
+If you would like to implement a new feature, please [raise an issue](https://github.com/IBM-Labs/PLAIDEval/issues)
 before sending a pull request so the feature can be discussed. This is to avoid
 you wasting your valuable time working on a feature that the project developers
 are not interested in accepting into the code base.
 
 ### Fixing bugs
 
-If you would like to fix a bug, please **FIXME** [raise an issue](https://github.com/ibm/repo-template/issues) before sending a
+If you would like to fix a bug, please [raise an issue](https://github.com/IBM-Labs/PLAIDEval/issues) before sending a
 pull request so it can be tracked.
 
 ### Merge approval
@@ -39,12 +39,12 @@ Software License 2.0. Using the SPDX format is the simplest approach.
 e.g.
 
 ```
-/*
-Copyright <holder> All Rights Reserved.
-
-SPDX-License-Identifier: Apache-2.0
-*/
+# Copyright IBM Corp. 2026
+# SPDX-License-Identifier: Apache-2.0
 ```
+
+The `addlicense` pre-commit hook adds it to new Python files. Files vendored from another project
+keep that project's copyright line.
 
 We have tried to make it as easy as possible to make contributions. This
 applies to how we handle the legal aspects of contribution. We use the
@@ -69,16 +69,30 @@ git commit -s
 ```
 
 ## Communication
-**FIXME** Please feel free to connect with us on our [Slack channel](link).
+Please use the [issue tracker](https://github.com/IBM-Labs/PLAIDEval/issues) for questions, bug reports and proposals.
 
 ## Setup
-**FIXME** Please add any special setup instructions for your project to help the developer
-become productive quickly.
+Python 3.12 or newer. From a clone:
+
+```
+uv sync --extra dev        # the locked dependency versions, plus the development tools
+pre-commit install
+```
+
+(`pip install -e ".[dev]"` works too, with the version ranges in `pyproject.toml`.)
 
 ## Testing
-**FIXME** Please provide information that helps the developer test any changes they make
-before submitting.
+Before sending a pull request:
+
+```
+python -m pytest -q
+pre-commit run --all-files
+```
+
+The tests use synthetic fixtures and need no network or judge servers. A change to scoring, the
+judge prompt or the verifiers changes published scores, so describe its effect on scores in the
+pull request.
 
 ## Coding style guidelines
-**FIXME** Optional, but recommended: please share any specific style guidelines you might
-have for your project.
+Formatting and linting are enforced by the pre-commit hooks (black, isort and ruff, 100 columns).
+Public modules, classes and functions have Google-style docstrings.

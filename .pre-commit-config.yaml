@@ -1,0 +1,81 @@
+# Hooks run on every commit. Install once with: pre-commit install
+#
+# Data files under data/ are excluded from every hook that rewrites content: their bytes are part
+# of the release contract (instruction_sha256 is computed over exact text), so no whitespace or
+# end-of-file fixer may touch them. They are still scanned for secrets (see detect-secrets).
+
+repos:
+  # General hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^data/.*\.(jsonl|txt)$
+      - id: end-of-file-fixer
+        exclude: ^data/.*\.(jsonl|txt)$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        # data/ JSONL files are large by design; GitHub's hard limit is 100 MB per file.
+        args: ["--maxkb=50000"]
+
+  # detect-secrets: fails on any new secret not recorded in .secrets.baseline. Two passes:
+  # code and config with every plugin; data/ and examples/ with the hex plugin off, because item
+  # uuids, commit revisions and instruction_sha256 values are hex by design. That pass still
+  # catches keys, tokens and private keys, which matters: WildIFEval constraints come from real
+  # user conversations.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        name: detect secrets (code and config)
+        args: ["--baseline", ".secrets.baseline"]
+        exclude: ^(data|examples)/
+      - id: detect-secrets
+        name: detect secrets (data and examples)
+        args: ["--baseline", ".secrets.baseline", "--disable-plugin", "HexHighEntropyString"]
+        files: ^(data|examples)/
+
+  # addlicense: ensures every first-party Python file carries the Apache-2.0 header
+  - repo: https://github.com/google/addlicense
+    rev: v1.2.0
+    hooks:
+      - id: addlicense
+        args: ["-f", ".addlicense-header.txt"]
+        types: [python]
+
+  # isort: sorts and groups imports
+  - repo: https://github.com/PyCQA/isort
+    rev: 8.0.1
+    hooks:
+      - id: isort
+
+  # black: formatter
+  - repo: https://github.com/psf/black
+    rev: 26.5.1
+    hooks:
+      - id: black
+
+  # ruff: lints and auto-fixes minor issues (runs after black)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.15
+    hooks:
+      - id: ruff
+        args: [--exit-non-zero-on-fix, --fix, --config=pyproject.toml]
+
+  # Internal-reference guard: this repository is public. Fails on any mention of internal
+  # services, packages, hosts, schedulers or paths, in code, docs and data alike. The pattern is
+  # case-insensitive; this file and .gitignore are excluded because they necessarily name the
+  # patterns (.gitignore lists agent folders and scheduler logs so they are never committed).
+  - repo: local
+    hooks:
+      - id: no-internal-references
+        name: no internal references
+        language: pygrep
+        entry: >-
+          (?i)(\brits\b|prompt2program|mellea|/proj/|dmfexp|github\.ibm\.com|\bbv3\b|\blsf\b|slurm|sbatch|naacl|plaidbench|\.claude/|p2p_v5)
+        types: [text]
+        exclude: ^(\.pre-commit-config\.yaml|\.gitignore)$

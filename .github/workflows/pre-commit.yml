@@ -1,0 +1,22 @@
+# Runs every pre-commit hook on each pull request and on pushes to main. Make this a required
+# status check in the branch protection rule for main: local hooks can be skipped
+# (git commit --no-verify), this check cannot.
+name: pre-commit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1

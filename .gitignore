@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+.venv*
+venv/
+env/
+ENV/
+
+# Testing and linting caches
+.pytest_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+logs/
+*.log
+slurm-*.out
+
+# OS
+.DS_Store
+
+# Coding agents: session state and local instructions
+.claude/
+.agent/
+.agents/
+CLAUDE.md
+AGENTS.md
+
+# Upstream benchmark downloads are fetched at runtime and must never be committed
+.cache/
+upstream/
+
+# What the README's commands write when run from the repository root: prompts, responses and
+# scores belong to whoever runs them, not to the repository.
+/prompts/
+/responses/
+/runs/
